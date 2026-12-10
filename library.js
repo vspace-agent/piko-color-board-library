@@ -7,6 +7,7 @@ globalThis.PikoLibrary = (() => {
     const status = document.getElementById("library-status");
     const auto = document.getElementById("library-auto-save");
     let refreshGeneration = 0;
+    const confirmedBoards=new Map();
 
     function token(){
         try{return localStorage.getItem("piko-device-token") || "";}
@@ -14,7 +15,7 @@ globalThis.PikoLibrary = (() => {
     }
 
     async function read(path){
-        const response = await fetch(RAW + path, {cache:"no-store"});
+        const response = await fetch(RAW + path + (path==="index.json" ? "?v="+Date.now() : ""), {cache:"no-store"});
         if(!response.ok)throw new Error("Library unavailable.");
         return response.json();
     }
@@ -61,8 +62,19 @@ globalThis.PikoLibrary = (() => {
             if(ticket!==refreshGeneration)return;
             if(index.version!==1 || !Array.isArray(index.boards))
                 throw new Error("Invalid library index.");
+            for(const board of index.boards)confirmedBoards.set(board.id,board);
+            renderLibrary();
+        }catch{
+            if(ticket===refreshGeneration && !confirmedBoards.size)
+                list.textContent="Library temporarily unavailable. Reconnecting automatically…";
+        }
+    }
+
+    function renderLibrary(){
             const fragment=document.createDocumentFragment();
-            for(const board of index.boards){
+            for(const board of [...confirmedBoards.values()].sort(
+                (a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)
+            )){
                 if(!/^[a-f0-9]{64}$/.test(board.id))continue;
                 const button=document.createElement("button");
                 button.type="button";
@@ -101,10 +113,6 @@ globalThis.PikoLibrary = (() => {
             }
             list.replaceChildren(fragment);
             if(!list.children.length)list.textContent="No archived boards yet.";
-        }catch{
-            if(ticket===refreshGeneration)
-                list.textContent="Library temporarily unavailable. Use Refresh library to retry.";
-        }
     }
 
     async function save(data){
@@ -137,6 +145,16 @@ globalThis.PikoLibrary = (() => {
             status.textContent=result.existing
                 ?"Board already archived."
                 :"Board saved to public library.";
+            if(/^[a-f0-9]{64}$/.test(result.id)){
+                if(!confirmedBoards.has(result.id)){
+                    confirmedBoards.set(result.id,{
+                        id:result.id,
+                        created_at:new Date().toISOString(),
+                        colors:data.approximate_dominant_quantized_colors.slice(0,8).map(c=>c.hex)
+                    });
+                }
+                renderLibrary();
+            }
             await refresh();
         }catch{
             status.textContent="Archive save failed. Board remains available locally.";
@@ -149,10 +167,9 @@ globalThis.PikoLibrary = (() => {
         try{localStorage.setItem("piko-color-auto-save",auto.checked?"on":"off");}
         catch{}
     });
-    document.getElementById("library-refresh").onclick=refresh;
-    document.getElementById("library-retry").onclick=()=>{
-        if(globalThis.PikoCurrentBoard)save(globalThis.PikoCurrentBoard);
-    };
+    globalThis.addEventListener("online",refresh);
+    globalThis.addEventListener("focus",refresh);
+    setInterval(refresh,30000);
     refresh();
     return {save,refresh,restore};
 })();

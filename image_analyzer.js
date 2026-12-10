@@ -1,81 +1,73 @@
 
 "use strict";
 globalThis.PikoAnalyzer = (() => {
-    const {hex}=PikoRelationships;
+    const {hex,oklab}=PikoRelationships;
 
-    function quantize(pixels,count=16){
-        if(!Number.isInteger(count)||count<2||count>64)
-            throw new Error("Color count must be between 2 and 64");
+const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 
-        const histogram=new Map();
-        let total=0;
-        for(let i=0;i<pixels.length;i+=4){
-            if(pixels[i+3]<128)continue;
-            const key=(pixels[i]<<16)|(pixels[i+1]<<8)|pixels[i+2];
-            histogram.set(key,(histogram.get(key)||0)+1);
-            total++;
-        }
-        if(!total)throw new Error("No sufficiently opaque pixels");
-
-        const entries=[...histogram].map(([key,n])=>({
-            rgb:[key>>16,(key>>8)&255,key&255],n
-        }));
-
-        function box(items){
-            const lo=[255,255,255],hi=[0,0,0];
-            let weight=0;
-            for(const item of items){
-                weight+=item.n;
-                for(let c=0;c<3;c++){
-                    lo[c]=Math.min(lo[c],item.rgb[c]);
-                    hi[c]=Math.max(hi[c],item.rgb[c]);
-                }
-            }
-            const ranges=hi.map((v,i)=>v-lo[i]);
-            const axis=ranges.indexOf(Math.max(...ranges));
-            return {items,weight,axis,range:ranges[axis]};
-        }
-
-        const boxes=[box(entries)];
-        while(boxes.length<count){
-            let index=-1;
-            for(let i=0;i<boxes.length;i++){
-                if(boxes[i].items.length<2)continue;
-                if(index<0||boxes[i].weight>boxes[index].weight)
-                    index=i;
-            }
-            if(index<0)break;
-            const current=boxes[index];
-            const items=current.items.sort((a,b)=>
-                a.rgb[current.axis]-b.rgb[current.axis]);
-            let cumulative=0,split=0;
-            while(split<items.length-1){
-                cumulative+=items[split].n;
-                split++;
-                if(cumulative>=current.weight/2)break;
-            }
-            boxes.splice(index,1,box(items.slice(0,split)),
-                box(items.slice(split)));
-        }
-
-        const merged=new Map();
-        for(const b of boxes){
-            const sums=[0,0,0];
-            for(const item of b.items)
-                for(let c=0;c<3;c++)sums[c]+=item.rgb[c]*item.n;
-            const h=hex(sums.map(v=>Math.round(v/b.weight)));
-            merged.set(h,(merged.get(h)||0)+b.weight);
-        }
-
-        return {
-            sample_pixels:total,
-            approximate_dominant_quantized_colors:
-                [...merged].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
-                    .map(([hex,n])=>({hex,approx_share:n/total}))
-        };
+function quantize(pixels){
+    const radius=0.05;
+    const histogram=new Map();
+    let total=0;
+    for(let i=0;i<pixels.length;i+=4){
+        if(pixels[i+3]<128)continue;
+        const key=(pixels[i]<<16)|(pixels[i+1]<<8)|pixels[i+2];
+        histogram.set(key,(histogram.get(key)||0)+1);
+        total++;
     }
+    if(!total)throw new Error('No sufficiently opaque pixels');
+    const bins=new Map();
+    for(const [key,n] of histogram){
+        const rgb=[key>>16,(key>>8)&255,key&255];
+        const lab=oklab(rgb);
+        const k=lab.map(v=>Math.floor(v/0.02)).join(",");
+        let b=bins.get(k);
+        if(!b){b={n:0,sum:[0,0,0],rgb:[0,0,0]};bins.set(k,b);}
+        b.n+=n;
+        for(let j=0;j<3;j++){
+            b.sum[j]+=lab[j]*n;
+            b.rgb[j]+=rgb[j]*n;
+        }
+    }
+    const entries=[...bins.values()].map(b=>({
+        ...b,lab:b.sum.map(v=>v/b.n)
+    })).sort((a,b)=>b.n-a.n);
+    const groups=[];
+    for(const entry of entries){
+        let best=null,minimum=radius;
+        for(const g of groups){
+            const d=distance(entry.lab,g.lab);
+            if(d<=minimum){minimum=d;best=g;}
+        }
+        if(!best){
+            best={n:0,sum:[0,0,0],rgb:[0,0,0],lab:entry.lab};
+            groups.push(best);
+        }
+        best.n+=entry.n;
+        for(let j=0;j<3;j++){
+            best.sum[j]+=entry.sum[j];
+            best.rgb[j]+=entry.rgb[j];
+        }
+        best.lab=best.sum.map(v=>v/best.n);
+    }
+    const retained=groups.filter(g=>g.n*50>=total);
+    if(!retained.length){
+        retained.push(groups.reduce((a,b)=>a.n>=b.n?a:b));
+    }
+    const merged=new Map();
+    for(const g of retained){
+        const h=hex(g.rgb.map(v=>Math.round(v/g.n)));
+        merged.set(h,(merged.get(h)||0)+g.n);
+    }
+    return {
+        sample_pixels:total,
+        approximate_dominant_quantized_colors:
+            [...merged].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
+                .map(([hex,n])=>({hex,approx_share:n/total}))
+    };
+}
 
-    async function analyze(file,count=16){
+    async function analyze(file){
         if(!file||!file.size)throw new Error("Choose a nonempty image file");
         if(!globalThis.crypto?.subtle)
             throw new Error("SHA-256 requires a secure browser context");
@@ -108,7 +100,7 @@ globalThis.PikoAnalyzer = (() => {
             ctx.drawImage(image,0,0,canvas.width,canvas.height);
 
             const measured=quantize(
-                ctx.getImageData(0,0,canvas.width,canvas.height).data,count
+                ctx.getImageData(0,0,canvas.width,canvas.height).data
             );
 
             return {
@@ -117,7 +109,7 @@ globalThis.PikoAnalyzer = (() => {
                     source_sha256:sha,
                     dimensions:[width,height],
                     sample_dimensions:[canvas.width,canvas.height],
-                    method:"Browser sRGB Canvas; weighted median-cut; alpha >= 128",
+                    method:"Browser sRGB Canvas; adaptive OKLab grouping; radius 0.05; minimum group share 2%; alpha >= 128; proportions relative to all sampled opaque pixels",
                     ...measured
                 },
                 preview:canvas.toDataURL("image/png")
