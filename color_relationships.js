@@ -87,5 +87,5 @@ globalThis.PikoRelationships = (() => {
             gradient_paths:paths
         }};
     }
-    return {rgb,hex,hue,oklab,derive};
+    return {rgb,hex,hue,oklab,family,derive};
 })();
