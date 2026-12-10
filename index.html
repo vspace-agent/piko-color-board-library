@@ -25,6 +25,17 @@
 </div>
 <p id="analysis-status" role="status" aria-live="polite">Ready for an image.</p>
 </section>
+<section id="library-section">
+<h2>Color Board Library</h2>
+<p>Paired devices automatically publish extracted colors, gradients and an initial selection document to the public library. Source images and original filenames are never uploaded. The source SHA-256 fingerprint is retained.</p>
+<label><input id="library-auto-save" type="checkbox"> Automatically publish new boards</label>
+<p id="library-status" role="status" aria-live="polite"></p>
+<div class="library-actions">
+<button id="library-refresh" type="button">Refresh library</button>
+<button id="library-retry" type="button">Save current board</button>
+</div>
+<div id="library-list"></div>
+</section>
 <div id="results" hidden></div>
 <footer>Mushroom House 🍄 Studio · Piko Color Standard 1.0.0</footer>
 </main>
@@ -34,6 +45,7 @@
 <script src="color_standard.js"></script>
 <script src="color_names.js"></script>
 <script src="interactive_panel.js"></script>
+<script src="library.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

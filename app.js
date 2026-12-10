@@ -39,6 +39,9 @@
                 " dominant colors · "+data.expanded_gradient_paths.length+
                 " gradient paths · "+measured.sample_pixels.toLocaleString()+
                 " sampled pixels";
+            globalThis.PikoCurrentBoard=data;
+            void PikoLibrary.save(data);
+
         }catch(error){
             if(ticket!==generation)return;
             results.replaceChildren();
@@ -48,6 +51,16 @@
             console.error("Image analysis failed.");
         }
     }
+
+    globalThis.addEventListener("piko-library-open",event=>{
+        ++generation;
+        results.replaceChildren();
+        mountPikoPanel(event.detail,results);
+        globalThis.PikoCurrentBoard=event.detail;
+        results.hidden=false;
+        status.classList.remove("error");
+        status.textContent="Archived Color Board · source image not stored";
+    });
 
     input.addEventListener("change",()=>{
         const file=input.files[0];
