@@ -1,0 +1,116 @@
+
+.proportional-plate {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #101018;
+}
+.color-tile, .selectable-gradient, .gradient-stop {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+.color-tile { position: absolute; }
+.color-tile:hover, .gradient-stop:hover {
+    box-shadow: inset 0 0 0 2px #ffffff88;
+}
+.color-tile.is-selected, .selectable-gradient.is-selected,
+.gradient-stop.is-selected {
+    box-shadow: inset 0 0 0 3px white, inset 0 0 0 5px #101018;
+    z-index: 1;
+}
+.color-tile:focus-visible, .gradient-stop:focus-visible,
+.selectable-gradient:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -3px;
+}
+.interaction-hint { color: var(--muted); font-size: 13px; }
+.color-detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px;
+    margin-top: 12px;
+    background: var(--panel2);
+    border-radius: 10px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.color-detail[hidden] { display: none; }
+.detail-chip {
+    width: 64px;
+    height: 64px;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+.selectable-gradient-row { margin: 14px 0 20px; }
+.selectable-gradient {
+    display: block;
+    width: 100%;
+    height: 52px;
+    border-radius: 10px;
+}
+.gradient-stops {
+    display: flex;
+    gap: 4px;
+    margin-top: 5px;
+}
+.gradient-stop {
+    flex: 1;
+    height: 22px;
+    border-radius: 3px;
+}
+.selection-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+.panel-button {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+.selection-json {
+    width: 100%;
+    min-height: 220px;
+    resize: vertical;
+    background: #0b0c12;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    font: 12px/1.5 ui-monospace, Menlo, monospace;
+}
+
+.selectable-gradient-row h3 { font-size: 14px; margin-bottom: 8px; }
+.gradient-stops { gap: 2px; }
+.gradient-stop { height: 32px; min-width: 0; }
+.independent-json-panel { margin-top: 20px; }
+
+.gradient-heading {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+}
+.path-export-control {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:12px;
+    cursor:pointer;
+}
+.path-export-control input {
+    width:16px;
+    height:16px;
+    accent-color:#87b7c8;
+}
+main section[hidden] { display:none !important; }

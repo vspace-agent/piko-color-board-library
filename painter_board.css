@@ -1,0 +1,50 @@
+
+main { max-width:1100px; margin:auto; padding:16px; }
+main > header { margin-bottom:12px; }
+main h1 { font-size:clamp(24px,3vw,34px); margin:0 0 6px; }
+main h2 { font-size:17px; margin:0 0 10px; }
+main section { padding:14px; margin:0 0 12px; }
+.upload-zone { padding:8px 12px; }
+.upload-zone label { display:inline; }
+.upload-zone input { margin:6px; }
+.upload-zone p { display:none; }
+#analysis-status { margin:6px 0 0; font-size:12px; }
+.copy-operations { display:flex; flex-wrap:wrap; gap:8px; }
+.copy-operations button { flex:1 1 180px; min-height:42px; font-weight:650; }
+.painter-surface { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:12px; }
+.painter-surface > section { min-width:0; margin:0; }
+.proportional-plate { aspect-ratio: 1.5 / 1; max-height:310px; }
+.selectable-gradient-row { margin:6px 0 9px; }
+.selectable-gradient-row h3 { font-size:12px; margin:0; }
+.selectable-gradient { height:24px; border-radius:4px; }
+.gradient-stops { margin-top:3px; gap:2px; }
+.gradient-stop { height:18px; }
+.gradient-heading { margin-bottom:4px; }
+.path-export-control { font-size:11px; }
+.selection-toolbar { margin:6px 0; gap:6px; }
+.selection-toolbar button { font-size:12px; padding:5px 8px; }
+.interaction-hint { font-size:12px; margin:6px 0; }
+.color-detail { padding:8px; margin-top:8px; flex-wrap:wrap; }
+.detail-chip { width:42px; height:42px; }
+.reference-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; }
+.reference-color { display:flex; align-items:center; gap:9px; padding:8px; border:1px solid var(--line); border-radius:7px; }
+.reference-chip { width:36px; height:36px; flex:none; border-radius:4px; }
+.reference-name { font-size:13px; font-weight:650; }
+.reference-meta { font-size:11px; color:var(--muted); line-height:1.5; }
+#source-preview { max-height:240px; }
+@media(max-width:720px) {
+    .painter-surface { grid-template-columns:1fr; }
+    .proportional-plate { max-height:240px; }
+}
+
+.reference-color {
+    background:var(--panel2);
+    color:var(--text);
+    text-align:left;
+    cursor:pointer;
+    font:inherit;
+}
+.reference-color.is-selected { outline:2px solid #fff; outline-offset:-2px; }
+.reference-color:focus-visible { outline:2px solid #87b7c8; }
+.painter-surface { margin-bottom:12px; }
+.copy-sector { border:1px solid #687386; }

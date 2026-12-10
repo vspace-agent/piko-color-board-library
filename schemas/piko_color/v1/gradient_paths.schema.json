@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gradient_paths.schema.json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "piko.gradient_paths"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/source"
+    },
+    "colors": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/color"
+      },
+      "uniqueItems": true
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "paths": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/gradient"
+          },
+          "maxItems": 5
+        }
+      },
+      "required": [
+        "paths"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "schema_version",
+    "source",
+    "colors",
+    "data"
+  ],
+  "additionalProperties": false
+}

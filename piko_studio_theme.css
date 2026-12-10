@@ -1,0 +1,101 @@
+/* Visual tokens adapted from Piko Sound Studio's frontend/style.css. */
+:root {
+    color-scheme: light;
+    --bg:#f8f7f1;
+    --panel:#fffefa;
+    --panel2:#fcfdf9;
+    --text:#26352f;
+    --muted:#728078;
+    --line:#e5e7dc;
+    --accent:#496b53;
+}
+main {
+    width:min(1100px,100%);
+    padding:32px 24px 24px;
+}
+main > header { margin-bottom:22px; }
+.eyebrow {
+    font-size:11px;
+    letter-spacing:.21em;
+    color:#74867c;
+    font-weight:700;
+}
+main h1 {
+    font-family:Georgia,serif;
+    font-size:clamp(34px,5vw,58px);
+    font-weight:400;
+    letter-spacing:-.055em;
+    margin:10px 0 5px;
+}
+.period { color:#b98461; }
+.intent { font-size:15px; margin:0; }
+main section {
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:18px;
+    box-shadow:0 7px 24px rgba(47,67,47,.035);
+}
+main h2 {
+    font-family:Georgia,serif;
+    font-size:23px;
+    font-weight:400;
+    text-transform:none;
+}
+.upload-zone {
+    background:#f7f8f2;
+    border:1px dashed #d9e2d7;
+    border-radius:11px;
+}
+.upload-zone.dragging {
+    background:#eef5ea;
+    border-color:#6b9371;
+}
+.panel-button, input::file-selector-button {
+    font:inherit;
+    font-size:13px;
+    border-radius:9px;
+    padding:9px 14px;
+    border:1px solid #d9ded4;
+    color:#3d5546;
+    background:#fdfefa;
+    cursor:pointer;
+}
+.panel-button:hover, input::file-selector-button:hover {
+    border-color:#8fab96;
+}
+.copy-operations .panel-button {
+    color:#fff;
+    background:var(--accent);
+    border-color:var(--accent);
+}
+.copy-operations .panel-button:hover { background:#385640; }
+.path-export-control input { accent-color:#497552; }
+.reference-color {
+    border-color:#e2e8dd;
+    border-radius:11px;
+    background:#fcfdf9;
+}
+.reference-color:hover { border-color:#8fab96; }
+.reference-color.is-selected {
+    background:#eef5ea;
+    outline:2px solid #6b9371;
+}
+.reference-color:focus-visible,
+.panel-button:focus-visible {
+    outline:2px solid #496b53;
+    outline-offset:2px;
+}
+.color-detail { background:#eef5ea; }
+#analysis-status.error { color:#ad514b; }
+footer {
+    font-size:11px;
+    color:#748078;
+    text-align:center;
+    margin-top:26px;
+}
+@media(max-width:620px) {
+    main { padding:24px 13px; }
+    main section { padding:14px; }
+    .reference-grid { grid-template-columns:1fr; }
+}

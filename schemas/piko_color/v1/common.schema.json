@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "$defs": {
+    "color_id": {
+      "type": "string",
+      "pattern": "^color_[0-9A-F]{6}$"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "image_id": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "image_id",
+        "filename",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "color": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^color_[0-9A-F]{6}$"
+        },
+        "hex": {
+          "type": "string",
+          "pattern": "^#[0-9A-F]{6}$"
+        },
+        "rgb": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "oklch": {
+          "type": "object",
+          "properties": {
+            "l": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "c": {
+              "type": "number",
+              "minimum": 0
+            },
+            "h": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "l",
+            "c",
+            "h"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "hex",
+        "rgb",
+        "oklch"
+      ],
+      "additionalProperties": false
+    },
+    "gradient_stop": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "color_id": {
+          "type": "string",
+          "pattern": "^color_[0-9A-F]{6}$"
+        },
+        "origin": {
+          "enum": [
+            "sampled",
+            "interpolated",
+            "semantic"
+          ]
+        }
+      },
+      "required": [
+        "position",
+        "color_id",
+        "origin"
+      ],
+      "additionalProperties": false
+    },
+    "gradient": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "anchor_color_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^color_[0-9A-F]{6}$"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "stops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gradient_stop"
+          },
+          "minItems": 12,
+          "maxItems": 12
+        },
+        "distances": {
+          "type": "object",
+          "properties": {
+            "hue_degrees": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 180
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lightness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "chroma": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "hue_degrees",
+            "lightness",
+            "chroma"
+          ],
+          "additionalProperties": false
+        },
+        "interpolation": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "anchor_color_ids",
+        "stops",
+        "distances",
+        "interpolation"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "color_analysis.schema.json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "piko.color_analysis"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/source"
+    },
+    "colors": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/color"
+      },
+      "uniqueItems": true
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "sampled_pixel_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "dominant_colors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "color_id": {
+                "type": "string",
+                "pattern": "^color_[0-9A-F]{6}$"
+              },
+              "proportion": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "color_id",
+              "proportion"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "families": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "members": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "color_id": {
+                      "type": "string",
+                      "pattern": "^color_[0-9A-F]{6}$"
+                    },
+                    "role": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "color_id",
+                    "role"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "members"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "sampled_pixel_count",
+        "dominant_colors",
+        "families",
+        "notes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "schema_version",
+    "source",
+    "colors",
+    "data"
+  ],
+  "additionalProperties": false
+}

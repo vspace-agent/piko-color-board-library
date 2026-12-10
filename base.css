@@ -1,0 +1,39 @@
+
+:root{--bg:#0b0c12;--panel:#151722;--panel2:#1b1e2b;--text:#f2f3f7;--muted:#a8adbd;--line:#2c3040}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+main{width:min(1180px,calc(100% - 40px));margin:40px auto 80px}
+header{margin-bottom:34px}
+h1{font-size:clamp(28px,4vw,48px);margin:0 0 8px}
+.intent{color:var(--muted);font-size:17px;max-width:850px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0}
+h2{margin:0 0 16px;text-transform:capitalize;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.swatch{overflow:hidden;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.chip{height:112px}
+.meta{padding:14px}
+.id{font-weight:700;margin-bottom:4px}
+.hex,.gradlabel,.domlabel{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.role,.intent,dd,.gradlabel{color:var(--muted)}
+.role{margin-top:8px;line-height:1.35}
+.gradrow{margin:14px 0 18px}
+.gradient{height:66px;border-radius:12px;border:1px solid rgba(255,255,255,.1)}
+.gradlabel{margin-top:8px;font-size:13px}
+.domrow{display:grid;grid-template-columns:34px minmax(120px,1fr) 150px;gap:12px;align-items:center;margin:10px 0}
+.domchip{width:34px;height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.12)}
+.barwrap{height:16px;border-radius:999px;background:#252837;overflow:hidden}
+.bar{height:100%;border-radius:999px}
+.domlabel{font-size:13px}
+dl{display:grid;grid-template-columns:minmax(160px,240px) 1fr;gap:10px 18px;margin:0}
+dt{font-weight:650;text-transform:capitalize}dd{margin:0;line-height:1.45}
+
+[hidden]{display:none!important}
+.upload-zone{border:2px dashed var(--line);border-radius:14px;padding:24px}
+.upload-zone.dragging{border-color:#a8adbd;background:var(--panel2)}
+.upload-zone input{max-width:100%;margin:12px 0;color:var(--text)}
+.upload-zone label{display:block;font-weight:650}
+#analysis-status{color:var(--muted);line-height:1.5}
+#analysis-status.error{color:#ffaaaa}
+#source-preview{display:block;max-width:100%;max-height:520px;object-fit:contain;margin:auto}
+#source-name{overflow-wrap:anywhere;color:var(--muted)}
+button,input{font:inherit}
