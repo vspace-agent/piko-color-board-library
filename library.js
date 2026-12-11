@@ -6,7 +6,14 @@ globalThis.PikoLibrary = (() => {
     const list = document.getElementById("library-list");
     const status = document.getElementById("library-status");
     const auto = document.getElementById("library-auto-save");
-    let refreshGeneration = 0;
+    const syncStatus=document.getElementById("library-sync-status");
+    const CHECK_INTERVAL=5*60*1000;
+    const EVENT_COOLDOWN=15000;
+    let inFlight=null;
+    let timer=null;
+    let lastAttempt=0;
+    let lastChecked=null;
+    let lastIndexCount=0;
     const confirmedBoards=new Map();
 
     function token(){
@@ -55,19 +62,62 @@ globalThis.PikoLibrary = (() => {
         };
     }
 
-    async function refresh(){
-        const ticket=++refreshGeneration;
-        try{
-            const index=await read("index.json");
-            if(ticket!==refreshGeneration)return;
-            if(index.version!==1 || !Array.isArray(index.boards))
-                throw new Error("Invalid library index.");
-            for(const board of index.boards)confirmedBoards.set(board.id,board);
-            renderLibrary();
-        }catch{
-            if(ticket===refreshGeneration && !confirmedBoards.size)
-                list.textContent="Library temporarily unavailable. Reconnecting automatically…";
+    function scheduleCheck(){
+        clearTimeout(timer);
+        timer=null;
+        if(document.visibilityState!=="visible" || !navigator.onLine)return;
+        const delay=Math.max(0,CHECK_INTERVAL-(Date.now()-lastAttempt));
+        timer=setTimeout(()=>{
+            timer=null;
+            if(document.visibilityState==="visible" && navigator.onLine)
+                void refresh();
+        },delay);
+    }
+
+    function refresh({force=false}={}){
+        if(inFlight)return inFlight;
+        if(!navigator.onLine || document.visibilityState!=="visible"){
+            scheduleCheck();
+            return Promise.resolve(false);
         }
+        if(!force && Date.now()-lastAttempt<EVENT_COOLDOWN){
+            scheduleCheck();
+            return Promise.resolve(false);
+        }
+
+        clearTimeout(timer);
+        timer=null;
+        lastAttempt=Date.now();
+        inFlight=(async()=>{
+            try{
+                const index=await read("index.json");
+                if(index.version!==1 || !Array.isArray(index.boards))
+                    throw new Error("Invalid library index.");
+                for(const board of index.boards)
+                    confirmedBoards.set(board.id,board);
+                renderLibrary();
+                lastChecked=new Date();
+                lastIndexCount=index.boards.length;
+                syncStatus.textContent="Library checked "+lastChecked.toLocaleTimeString()
+                    +" · "+lastIndexCount+" indexed boards"
+                    +(confirmedBoards.size>lastIndexCount
+                        ?" · "+(confirmedBoards.size-lastIndexCount)+" additional confirmed locally":"");
+                return true;
+            }catch{
+                syncStatus.textContent="Library check unavailable"
+                    +(lastChecked
+                        ?" · last successful check "+lastChecked.toLocaleTimeString()
+                            +" · "+lastIndexCount+" indexed boards"
+                        :"");
+                if(!confirmedBoards.size)
+                    list.textContent="Library temporarily unavailable.";
+                return false;
+            }
+        })().finally(()=>{
+            inFlight=null;
+            scheduleCheck();
+        });
+        return inFlight;
     }
 
     function renderLibrary(){
@@ -156,7 +206,13 @@ globalThis.PikoLibrary = (() => {
                 }
                 renderLibrary();
             }
-            await refresh();
+            // The successful save response already confirms this board.
+            // Avoid an additional index request after every image.
+            syncStatus.textContent=(lastChecked
+                ?"Library checked "+lastChecked.toLocaleTimeString()
+                    +" · "+lastIndexCount+" indexed boards"
+                :"Library index not checked yet")
+                +" · "+confirmedBoards.size+" boards available";
             return result.existing?"existing":"saved";
         }catch{
             status.textContent="Archive save failed. Board remains available locally.";
@@ -170,9 +226,15 @@ globalThis.PikoLibrary = (() => {
         try{localStorage.setItem("piko-color-auto-save",auto.checked?"on":"off");}
         catch{}
     });
-    globalThis.addEventListener("online",refresh);
-    globalThis.addEventListener("focus",refresh);
-    setInterval(refresh,30000);
-    refresh();
+    function resume(){
+        if(document.visibilityState==="visible" && navigator.onLine)
+            void refresh();
+        else scheduleCheck();
+    }
+    globalThis.addEventListener("online",resume);
+    globalThis.addEventListener("offline",scheduleCheck);
+    globalThis.addEventListener("focus",resume);
+    document.addEventListener("visibilitychange",resume);
+    void refresh();
     return {save,refresh,restore};
 })();

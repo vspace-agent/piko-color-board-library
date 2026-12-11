@@ -62,3 +62,5 @@ main section { padding:14px; margin:0 0 12px; }
 #batch-results button { flex:0 1 150px; min-width:0; display:grid; gap:.3rem; padding:.5rem; text-align:left; }
 #batch-results button[aria-pressed="true"] { outline:2px solid currentColor; outline-offset:2px; }
 #batch-results .batch-label { font-size:.8em; overflow-wrap:anywhere; }
+
+#library-sync-status { font-size:.75rem; opacity:.75; margin-block:.35rem; }
