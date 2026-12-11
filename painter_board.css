@@ -55,3 +55,10 @@ main section { padding:14px; margin:0 0 12px; }
 .library-card { display:grid; gap:.4rem; padding:.6rem; text-align:left; cursor:pointer; }
 .library-swatches { display:flex; height:1.6rem; overflow:hidden; border-radius:.2rem; }
 .library-swatches span { flex:1; }
+
+.library-label { font-size:50%; line-height:1.3; overflow-wrap:anywhere; }
+#batch-results { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:1rem; }
+#batch-results[hidden] { display:none; }
+#batch-results button { flex:0 1 150px; min-width:0; display:grid; gap:.3rem; padding:.5rem; text-align:left; }
+#batch-results button[aria-pressed="true"] { outline:2px solid currentColor; outline-offset:2px; }
+#batch-results .batch-label { font-size:.8em; overflow-wrap:anywhere; }

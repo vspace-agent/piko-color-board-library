@@ -19,8 +19,8 @@
 <section id="upload-section">
 <h2>Choose an image</h2>
 <div class="upload-zone" id="upload-zone">
-<label for="image-file">Select or drop one image</label>
-<input id="image-file" type="file" accept="image/*">
+<label for="image-file">Select or drop up to 5 images</label>
+<input id="image-file" type="file" accept="image/*" multiple>
 <p>All processing takes place in this browser. No image is uploaded to a server.</p>
 </div>
 <p id="analysis-status" role="status" aria-live="polite">Ready for an image.</p>
@@ -36,6 +36,7 @@
 </div>
 <div id="library-list"></div>
 </section>
+<div id="batch-results" hidden aria-label="Current image batch"></div>
 <div id="results" hidden></div>
 <footer>Mushroom House 🍄 Studio · Piko Color Standard 1.0.0</footer>
 </main>

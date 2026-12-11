@@ -88,6 +88,7 @@ globalThis.PikoLibrary = (() => {
                     strip.append(chip);
                 }
                 const label=document.createElement("span");
+               label.className="library-label";
                 label.textContent=new Date(board.created_at).toLocaleString()
                     +" · "+board.id.slice(0,8);
                 button.append(strip,label);
@@ -118,12 +119,12 @@ globalThis.PikoLibrary = (() => {
     async function save(data){
         if(!auto.checked){
             status.textContent="Local board only. Automatic publishing is off.";
-            return;
+            return "local";
         }
         const credential=token();
         if(!credential){
             status.textContent="Local board only. Pair this browser in Piko Sound Studio to enable publishing.";
-            return;
+            return "local";
         }
         const {analysis,gradients,selection}=data.standard_documents;
         status.textContent="Saving Color Board to public library…";
@@ -138,7 +139,7 @@ globalThis.PikoLibrary = (() => {
             });
             if(response.status===401){
                 status.textContent="Device pairing required. Board remains local.";
-                return;
+                return "local";
             }
             if(!response.ok)throw new Error("Save failed.");
             const result=await response.json();
@@ -156,8 +157,10 @@ globalThis.PikoLibrary = (() => {
                 renderLibrary();
             }
             await refresh();
+            return result.existing?"existing":"saved";
         }catch{
             status.textContent="Archive save failed. Board remains available locally.";
+            return "failed";
         }
     }
 
