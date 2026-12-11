@@ -15,6 +15,60 @@ globalThis.PikoLibrary = (() => {
     let lastChecked=null;
     let lastIndexCount=0;
     const confirmedBoards=new Map();
+    const analysisCache=new Map();
+
+    function dominantJSON(analysis){
+        const registry=new Map(analysis.colors.map(c=>[c.id,c]));
+        return JSON.stringify({
+            approximate_dominant_quantized_colors:
+                analysis.data.dominant_colors.map(c=>({
+                    hex:registry.get(c.color_id).hex,
+                    approx_share:c.proportion
+                }))
+        },null,2);
+    }
+
+    async function boardAnalysis(id){
+        if(!analysisCache.has(id)){
+            const request=read("boards/"+id+"/analysis.json");
+            analysisCache.set(id,request);
+            request.catch(()=>{
+                if(analysisCache.get(id)===request)analysisCache.delete(id);
+            });
+        }
+        return analysisCache.get(id);
+    }
+
+    async function copyDominant(id,button){
+        button.disabled=true;
+        button.textContent="…";
+        try{
+            if(!navigator.clipboard)throw new Error("Clipboard unavailable.");
+            if(typeof ClipboardItem==="function" && navigator.clipboard.write){
+                // Start the clipboard operation during the user gesture.
+                // The promised Blob permits an asynchronous read on Safari.
+                const blob=boardAnalysis(id).then(analysis=>
+                    new Blob([dominantJSON(analysis)],{type:"text/plain"})
+                );
+                await navigator.clipboard.write([
+                    new ClipboardItem({"text/plain":blob})
+                ]);
+            }else{
+                const analysis=await boardAnalysis(id);
+                await navigator.clipboard.writeText(dominantJSON(analysis));
+            }
+            button.textContent="✓";
+            status.textContent="Dominant color JSON copied.";
+        }catch{
+            button.textContent="!";
+            status.textContent="Could not copy dominant colors. Select Copy again to retry.";
+        }finally{
+            setTimeout(()=>{
+                button.textContent="⧉";
+                button.disabled=false;
+            },1200);
+        }
+    }
 
     function token(){
         try{return localStorage.getItem("piko-device-token") || "";}
@@ -126,9 +180,11 @@ globalThis.PikoLibrary = (() => {
                 (a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)
             )){
                 if(!/^[a-f0-9]{64}$/.test(board.id))continue;
+                const card=document.createElement("div");
+                card.className="library-card";
                 const button=document.createElement("button");
                 button.type="button";
-                button.className="library-card";
+                button.className="library-open";
                 const strip=document.createElement("span");
                 strip.className="library-swatches";
                 for(const hex of board.colors || []){
@@ -142,12 +198,20 @@ globalThis.PikoLibrary = (() => {
                 label.textContent=new Date(board.created_at).toLocaleString()
                     +" · "+board.id.slice(0,8);
                 button.append(strip,label);
+                const copy=document.createElement("button");
+                copy.type="button";
+                copy.className="library-copy";
+                copy.textContent="⧉";
+                copy.title="Copy dominant color JSON";
+                copy.setAttribute("aria-label","Copy dominant color JSON for "+board.id.slice(0,8));
+                copy.onclick=()=>void copyDominant(board.id,copy);
+                card.append(button,copy);
                 button.onclick=async()=>{
                     try{
                         status.textContent="Opening archived board…";
                         const docs=await Promise.all(
                             ["analysis","gradients","selection"].map(
-                                key=>read("boards/"+board.id+"/"+key+".json")
+                                key=>key==="analysis"?boardAnalysis(board.id):read("boards/"+board.id+"/"+key+".json")
                             )
                         );
                         globalThis.dispatchEvent(new CustomEvent("piko-library-open",{
@@ -160,7 +224,7 @@ globalThis.PikoLibrary = (() => {
                         status.textContent="Could not open archived board.";
                     }
                 };
-                fragment.append(button);
+                fragment.append(card);
             }
             list.replaceChildren(fragment);
             if(!list.children.length)list.textContent="No archived boards yet.";
@@ -197,6 +261,7 @@ globalThis.PikoLibrary = (() => {
                 ?"Board already archived."
                 :"Board saved to public library.";
             if(/^[a-f0-9]{64}$/.test(result.id)){
+                analysisCache.set(result.id,Promise.resolve(analysis));
                 if(!confirmedBoards.has(result.id)){
                     confirmedBoards.set(result.id,{
                         id:result.id,

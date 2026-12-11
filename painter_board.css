@@ -64,3 +64,44 @@ main section { padding:14px; margin:0 0 12px; }
 #batch-results .batch-label { font-size:.8em; overflow-wrap:anywhere; }
 
 #library-sync-status { font-size:.75rem; opacity:.75; margin-block:.35rem; }
+
+/* Independent open and copy controls; no nested interactive elements. */
+.library-card {
+    position:relative;
+    display:block;
+    padding:0;
+    border:1px solid #b8b8b8;
+    border-radius:.2rem;
+    background:#eee;
+    min-width:0;
+}
+.library-open {
+    display:grid;
+    gap:.4rem;
+    width:100%;
+    padding:.6rem;
+    border:0;
+    background:transparent;
+    color:inherit;
+    text-align:left;
+    cursor:pointer;
+}
+.library-open .library-label { padding-inline-end:1.6rem; }
+.library-copy {
+    position:absolute;
+    inset-inline-end:.25rem;
+    inset-block-end:.2rem;
+    display:grid;
+    place-items:center;
+    width:1.5rem;
+    height:1.5rem;
+    padding:0;
+    border:0;
+    background:transparent;
+    color:inherit;
+    font-size:.85rem;
+    line-height:1;
+    cursor:pointer;
+}
+.library-copy:hover { background:rgba(0,0,0,.07); }
+.library-copy:focus-visible { outline:2px solid currentColor; }
